@@ -1,14 +1,22 @@
-import { above, colour, wordsOnPictures } from './find.js';
+import { above, colour, everything, wordsOnPictures } from './find.js';
 import { isLarge, judge, places, plainInk, smallestShade } from './measure.js';
 import { photograph } from './picture.js';
 
-/** Fonts are there, and what fades in has done so. Nothing that takes longer than this is waited for. */
-const PATIENCE = 1500;
+const within = (time, promises) => Promise.race([Promise.allSettled(promises), new Promise((resolve) => { setTimeout(resolve, time); })]);
 
+/** For a picture that is still on its way. The browser leaves a lazy one below the window alone, so nobody waits for that. */
+function arrival(element) {
+  const { top, bottom } = element.getBoundingClientRect();
+  if (element.localName === 'img' && !element.complete && (element.loading !== 'lazy' || (top < innerHeight && bottom > 0))) return element.decode();
+  if (element.localName === 'video' && element.autoplay && element.readyState < 2) return new Promise((resolve) => { element.addEventListener('loadeddata', resolve, { once: true }); });
+  return null;
+}
+
+/** Until the pictures have arrived, the fonts are there, and what fades in has done so. */
 async function settle() {
+  await within(8000, [...everything(document.documentElement)].map(arrival));
   const running = document.getAnimations().filter(({ effect }) => Number.isFinite(effect?.getComputedTiming().endTime));
-  const still = Promise.allSettled([document.fonts.ready, ...running.map(({ finished }) => finished)]);
-  await Promise.race([still, new Promise((resolve) => { setTimeout(resolve, PATIENCE); })]);
+  await within(1500, [document.fonts.ready, ...running.map(({ finished }) => finished)]);
 }
 
 /** Never rounded up: 4.496 is not 4.5. */

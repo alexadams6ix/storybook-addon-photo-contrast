@@ -36,6 +36,21 @@ export const OwnFont = ownFont('blocks.css');
 
 export const LargeWords = story(box(img(picture('#949494')) + over('Large', 'font-size: 24px')));
 export const VideoPoster = story(box(`<video poster="${GREY}" width="400" height="200" style="display: block"></video>${over()}`));
+/** Its poster is a square and stands in the middle. The first words have only the white page behind them. */
+export const VideoThatNobodyStarted = story(box(`<video src="not-asked-for.webm" preload="none" poster="grey.png" width="400" height="200" style="display: block"></video>${over()}`));
+/** Loaded, but not started. The poster is white, and so are the words. */
+export const LoadedVideo = {
+  ...story(box(`<video src="grey.webm" poster="white.png" preload="auto" muted width="400" height="200" style="display: block; object-fit: fill"></video>${over()}`)),
+  play: ({ canvasElement }) => new Promise((resolve) => {
+    const video = canvasElement.querySelector('video');
+    if (video.readyState > 1) resolve();
+    else video.addEventListener('loadeddata', resolve, { once: true });
+  }),
+};
+export const PlayingVideo = story(box(`<video src="grey.webm" poster="white.png" autoplay muted loop playsinline width="400" height="200" style="display: block"></video>${over()}`));
+/** The server of the tests takes its time with it. Until then the picture has no height, and the words stand on nothing. */
+export const LatePicture = story(`<div style="position: relative; width: 400px; color: #fff"><img src="grey.png?late" alt="" style="display: block; width: 100%">${over()}</div>`);
+export const LazyFarDown = story(`<div style="height: 9000px"></div>${box(`<img src="grey.png?lazy" loading="lazy" alt="" width="400" height="200" style="display: block">${over()}`)}`);
 
 export const Canvas = story(() => {
   const root = document.createElement('div');

@@ -44,7 +44,7 @@ function visible(whole, element) {
 }
 
 /** Every element that is drawn, also in open shadow roots, but not the marks that Storybook lays over a story. */
-function* everything(root) {
+export function* everything(root) {
   for (const element of root.children) {
     if (element.id.startsWith?.('storybook-highlights') || getComputedStyle(element).display === 'none') continue;
     yield element;
@@ -67,8 +67,9 @@ const isPicture = (element) => PICTURES.has(element.localName) || [...paintOf(el
 
 /** The addresses an element takes its picture from. */
 export function* sourcesOf(element) {
-  const source = element.currentSrc || element.poster || element.href?.baseVal;
-  if (source) yield new URL(source, document.baseURI).href;
+  // An image that the browser has not begun to load names no currentSrc.
+  const source = element.currentSrc || (element.localName === 'img' && element.src) || element.href?.baseVal;
+  for (const address of [source, element.poster]) if (address) yield new URL(address, document.baseURI).href;
   for (const paint of paintOf(element)) for (const [, address] of paint.matchAll(/url\("?(.*?)"?\)/g)) yield new URL(address, document.baseURI).href;
 }
 

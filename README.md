@@ -79,9 +79,9 @@ setProjectAnnotations([photoContrast, preview]);
 
 ## How it measures
 
-1. The browser draws a copy of the story three times: without its words, with white words and with black words. Where white and
-   black give a different pixel, there is a letter that people can see. Words that are hidden, covered or scrolled away leave
-   no difference, so they are not reported.
+1. Once the pictures and fonts have arrived, the browser draws a copy of the story three times: without its words, with white
+   words and with black words. Where white and black give a different pixel, there is a letter that people can see. Words that
+   are hidden, covered or scrolled away leave no difference, so they are not reported.
 2. It goes through each line with a window the size of one letter. In every spot it compares the colour of the letters with the
    average of what lies right under and beside them.
 3. The weakest spot counts. An average over the whole text would hide it: white words that run from a dark wall into a bright

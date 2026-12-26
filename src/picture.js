@@ -1,7 +1,8 @@
 import { domToForeignObjectSvg } from 'modern-screenshot';
-import { colour, sourcesOf } from './find.js';
+import { colour, everything, sourcesOf } from './find.js';
 import { loadedFonts } from './fonts.js';
 import { load } from './load.js';
+import { holdStill, showsPoster } from './video.js';
 
 /**
  * Lets the browser draw one copy of the page several times: as it is, without its words, and with white and with black
@@ -38,7 +39,7 @@ function inner(element) {
 /** Another site's video, or a WebGL canvas that has thrown its picture away already. */
 function isClosed(element) {
   if (['iframe', 'object', 'embed'].includes(element.localName)) return true;
-  if (element.localName !== 'canvas' && !(element.localName === 'video' && element.readyState > 1)) return false;
+  if (element.localName !== 'canvas' && (element.localName !== 'video' || showsPoster(element))) return false;
   const canvas = new OffscreenCanvas(8, 8);
   const brush = canvas.getContext('2d');
   try {
@@ -73,19 +74,23 @@ export async function photograph(part, versions, pictures) {
     });
   };
   const cssText = await loadedFonts();
+  const { stills, release } = holdStill([...everything(documentElement)].filter(({ localName }) => localName === 'video'), NOTHING);
   const svg = await domToForeignObjectSvg(body, {
     font: cssText ? { cssText } : false,
     style: { margin: `${marginTop} 0 0 ${marginLeft}` },
     // The copy gets the one source that the browser has chosen, and must not choose again.
     filter: (node) => node.localName !== 'source' && !node.id?.startsWith?.('storybook-highlights'),
-    timeout: 10_000,
     fetchFn,
+    // In milliseconds. The library would wait again for each picture and video, also for those that nobody has asked for yet.
+    timeout: 1,
+    // Videos keep their shape by default, and images do not.
+    onCloneEachNode: (copy) => { if (copy.localName === 'img' && stills.has(copy.src)) copy.style.objectFit = getComputedStyle(stills.get(copy.src)).objectFit; },
     // What ::before and ::after show stands in a style sheet, where the library leaves the addresses as they are.
     onCreateForeignObjectSvg: (drawing) => Promise.all([...drawing.querySelectorAll('style')].map(async (sheet) => {
       const pieces = await Promise.all(sheet.textContent.split(/url\("((?!data:).*?)"\)/).map((piece, i) => (i % 2 ? fetchFn(piece).then((file) => `url("${file}")`) : piece)));
       if (pieces.length > 1) sheet.textContent = pieces.join('');
     })),
-  });
+  }).finally(release);
   // The body keeps its own size. What sticks out of it needs a larger sheet.
   const width = Math.ceil(Math.max(body.scrollWidth, documentElement.scrollWidth, documentElement.clientWidth));
   const height = Math.ceil(Math.max(body.scrollHeight, documentElement.scrollHeight, documentElement.clientHeight));
