@@ -1,0 +1,52 @@
+/**
+ * What every story in stories/cases.stories.js has to give: the status of the report, and [words, contrast] of each text.
+ * The contrasts are worked out from the colours in the stories, not copied from a run. A pair is the lowest and the highest
+ * value allowed, where a browser rounds colours or draws a shadow in its own way.
+ */
+const GREY = [['White words on grey', 4.54]];
+
+export default {
+  image: ['passed', GREY],
+  background: ['passed', GREY],
+  gradient: ['warning', [['White words on grey', 4.47]]],
+  'half-dark-half-white': ['warning', [['White words that run from black into white, all in one line', 1]]],
+  'picture-element': ['passed', GREY],
+  'up-to-the-edge': ['passed', [['White words on grey', 21]]],
+  'large-words': ['passed', [['Large', 3.03]]],
+  'video-poster': ['passed', GREY],
+  canvas: ['passed', GREY],
+  drawing: ['passed', GREY],
+  'words-in-a-drawing': ['passed', GREY],
+  'picture-of-before': ['passed', GREY],
+  'shadow-root': ['passed', [['Words in the shadow', 4.54], ['Words in a slot', 4.54]]],
+  'see-through-words': ['passed', [['White words on grey', [5.2, 5.4]]]],
+  'faded-words': ['passed', [['White words on grey', [5.2, 5.4]]]],
+  'faded-together': ['warning', [['White words on grey', [3.9, 4.1]]]],
+  'words-filled-with-a-picture': ['passed', [['White words on grey', [4.4, 4.6]]]],
+  'blended-words': ['passed', [['White words on grey', [20.5, 21]]]],
+  'filtered-words': ['passed', [['White words on grey', [4.5, 4.6]]]],
+  'dark-edge': ['passed', [['White words on grey', [4.5, 21]]]],
+  'soft-shadow': ['warning', [['White words on grey', [1.1, 3]]]],
+  turned: ['passed', GREY],
+  'far-down': ['passed', GREY],
+  'dark-page': ['passed', GREY],
+  'same-colour': ['warning', [['White words on grey', 1]]],
+  unfolded: ['passed', GREY],
+  'on-a-solid-label': ['passed', []],
+  'picture-behind-a-sheet': ['passed', []],
+  'picture-beside': ['passed', []],
+  'switched-off': ['passed', []],
+  invisible: ['passed', []],
+  'for-screen-readers': ['passed', []],
+  'scrolled-away': ['passed', []],
+  'cut-off-lines': ['passed', []],
+  'picture-cut-off': ['passed', []],
+  covered: ['passed', []],
+  'behind-a-dialog': ['warning', [['In the dialog', 1]]],
+  emoji: ['passed', []],
+  ignored: ['passed', [['Words', 21]]],
+  disabled: [null],
+  strict: ['warning', GREY],
+  'must-pass': ['failed', [['White words on grey', 1]]],
+  'closed-server': ['warning', [['White words on grey', null]]],
+};

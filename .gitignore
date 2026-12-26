@@ -1,0 +1,5 @@
+node_modules
+site
+storybook-static
+test-results
+*.log

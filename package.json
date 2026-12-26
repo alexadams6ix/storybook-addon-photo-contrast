@@ -1,0 +1,73 @@
+{
+  "name": "storybook-addon-photo-contrast",
+  "version": "1.0.0",
+  "description": "Finds words on photos, gradients and videos that cannot be read. Measures the WCAG contrast in the worst spot under every text.",
+  "keywords": [
+    "storybook-addon",
+    "test",
+    "accessibility",
+    "a11y",
+    "contrast",
+    "wcag",
+    "photo",
+    "gradient",
+    "color-contrast"
+  ],
+  "homepage": "https://github.com/alexadams6ix/storybook-addon-photo-contrast#readme",
+  "bugs": "https://github.com/alexadams6ix/storybook-addon-photo-contrast/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alexadams6ix/storybook-addon-photo-contrast.git"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "imagera.ai Team",
+    "url": "https://imagera.ai/"
+  },
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./preview": {
+      "types": "./src/index.d.ts",
+      "default": "./src/preview.js"
+    },
+    "./manager": "./src/manager.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "storybook": "storybook dev --port 6006",
+    "build": "storybook build --output-dir site",
+    "test": "npm run build && node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "modern-screenshot": "^4.7.0"
+  },
+  "peerDependencies": {
+    "storybook": "^9.0.0 || ^10.0.0 || ^11.0.0"
+  },
+  "devDependencies": {
+    "@storybook/html-vite": "^11.1.0",
+    "playwright": "^1.66.0",
+    "storybook": "^11.1.0",
+    "vite": "^8.0.0"
+  },
+  "storybook": {
+    "displayName": "Photo Contrast",
+    "icon": "https://raw.githubusercontent.com/alexadams6ix/storybook-addon-photo-contrast/main/pictures/icon.png",
+    "supportedFrameworks": [
+      "react",
+      "vue",
+      "web-components",
+      "html",
+      "svelte",
+      "preact"
+    ]
+  }
+}
