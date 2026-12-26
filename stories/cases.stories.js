@@ -69,7 +69,7 @@ export const DarkEdge = story(box(img(picture('#fff')) + over(WORDS, 'font-size:
 export const SoftShadow = story(box(img(picture('#fff')) + over(WORDS, 'font-size: 18px; text-shadow: 0 1px 2px rgb(0 0 0 / 0.5)')));
 /** Two pages where the body does not begin in the corner. A copy that is shifted by more than a line shows no words there. */
 export const MarginAbove = story(`<div style="margin-top: 64px">${box(over(WORDS, 'top: 74px'), 'background-image: linear-gradient(#000 50%, #fff 50%)')}</div>`);
-export const FramedPage = story(`<style>html { margin: 7px; border: 5px solid #000; padding: 11px; } body { margin: 40px; }</style>${box(over(WORDS, 'top: 74px'), 'background-image: linear-gradient(#000 50%, #fff 50%)')}`);
+export const FramedPage = story(`<style>html { margin: 7px; border: 5px solid #000; padding: 11px; } body { margin: 40px !important; }</style>${box(over(WORDS, 'top: 74px'), 'background-image: linear-gradient(#000 50%, #fff 50%)')}`);
 export const Turned = story(box(img() + over(WORDS, 'rotate: -12deg')));
 export const FarDown = story(`<div style="height: 1800px"></div>${box(img() + over())}`);
 export const DarkPage = story(`<style>html { background: #767676; } body { background: none; }</style>${box(over(), 'background-image: linear-gradient(transparent, transparent)')}`);

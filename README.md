@@ -88,7 +88,7 @@ setProjectAnnotations([photoContrast, preview]);
    sky are readable on average, and unreadable at their end.
 
 A dark shadow around white letters belongs to the ground, so it helps. Letters that are see-through take on some of the ground. A
-story without words on pictures takes a few milliseconds, most others a few tenths of a second.
+story without words on pictures takes a few milliseconds, most others well under a second.
 
 Left out on purpose: words on one solid colour (the accessibility addon judges those), controls that are switched off, and the
 page behind an open dialog.
