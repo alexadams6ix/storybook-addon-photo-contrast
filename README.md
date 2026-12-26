@@ -106,7 +106,7 @@ page behind an open dialog.
 ## Who makes this
 
 The [imagera.ai Team](https://imagera.ai/). We put a lot of words on pictures. The code was written with AI assistance (Claude
-Code), and its results are compared with values worked out by hand in Chromium, Firefox and WebKit. The photos in the demo were
-made with Imagera.
+Code), and its results are compared with values worked out by hand in Chromium, Firefox and WebKit. The photos in the demo are
+frames of [short films made with Imagera](https://imagera.ai/longform).
 
 [MIT](LICENSE)
