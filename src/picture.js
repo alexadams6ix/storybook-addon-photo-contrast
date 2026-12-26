@@ -1,5 +1,7 @@
 import { domToForeignObjectSvg } from 'modern-screenshot';
 import { colour, sourcesOf } from './find.js';
+import { loadedFonts } from './fonts.js';
+import { load } from './load.js';
 
 /**
  * Lets the browser draw one copy of the page several times: as it is, without its words, and with white and with black
@@ -20,22 +22,17 @@ const TRIES = /firefox/i.test(navigator.userAgent) || !/chrom/i.test(navigator.u
 
 const pause = (time) => new Promise((resolve) => { setTimeout(resolve, time); });
 
-async function load(address, options) {
-  const answer = await fetch(address, options);
-  if (!answer.ok) throw new Error(answer.statusText);
-  const blob = await answer.blob();
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result);
-    reader.onerror = () => reject(reader.error);
-    reader.readAsDataURL(blob);
-  });
-}
-
 /** The colour behind everything, the way a browser takes it from html or body. */
 function paper() {
   const found = [document.documentElement, document.body].map((element) => getComputedStyle(element).backgroundColor);
   return found.find((css) => colour(css)[3] > 0) ?? '#fff';
+}
+
+/** Where the content of an element begins. */
+function inner(element) {
+  const { left, top } = element.getBoundingClientRect();
+  const { borderLeftWidth, borderTopWidth, paddingLeft, paddingTop } = getComputedStyle(element);
+  return { left: left + parseFloat(borderLeftWidth) + parseFloat(paddingLeft), top: top + parseFloat(borderTopWidth) + parseFloat(paddingTop) };
 }
 
 /** Another site's video, or a WebGL canvas that has thrown its picture away already. */
@@ -60,24 +57,34 @@ function isClosed(element) {
  */
 export async function photograph(part, versions, pictures) {
   const { body, documentElement } = document;
-  const { left, top } = body.getBoundingClientRect();
+  // The drawing begins where the content of html does, with the same margin above the body, because the margin of the first
+  // element can stick out of it.
+  const { left, top } = inner(documentElement);
+  const { marginTop, marginLeft } = getComputedStyle(body);
   const wanted = new Set(pictures.flatMap((picture) => [...sourcesOf(picture)]));
   const refused = new Set();
+  // The page may have the picture in its cache in a form that scripts must not read, although the server would allow it.
+  const fetchFn = async (source) => {
+    const address = new URL(source, document.baseURI).href;
+    if (!wanted.has(address)) return NOTHING;
+    return load(address).catch(() => load(address, { cache: 'reload' })).catch(() => {
+      refused.add(address);
+      return NOTHING;
+    });
+  };
+  const cssText = await loadedFonts();
   const svg = await domToForeignObjectSvg(body, {
-    // Inside the drawing a body would get the margin back that browsers give it by default.
-    style: { margin: '0' },
+    font: cssText ? { cssText } : false,
+    style: { margin: `${marginTop} 0 0 ${marginLeft}` },
     // The copy gets the one source that the browser has chosen, and must not choose again.
     filter: (node) => node.localName !== 'source' && !node.id?.startsWith?.('storybook-highlights'),
     timeout: 10_000,
-    // The page may have the picture in its cache in a form that scripts must not read, although the server would allow it.
-    fetchFn: async (source) => {
-      const address = new URL(source, document.baseURI).href;
-      if (!wanted.has(address)) return NOTHING;
-      return load(address).catch(() => load(address, { cache: 'reload' })).catch(() => {
-        refused.add(address);
-        return NOTHING;
-      });
-    },
+    fetchFn,
+    // What ::before and ::after show stands in a style sheet, where the library leaves the addresses as they are.
+    onCreateForeignObjectSvg: (drawing) => Promise.all([...drawing.querySelectorAll('style')].map(async (sheet) => {
+      const pieces = await Promise.all(sheet.textContent.split(/url\("((?!data:).*?)"\)/).map((piece, i) => (i % 2 ? fetchFn(piece).then((file) => `url("${file}")`) : piece)));
+      if (pieces.length > 1) sheet.textContent = pieces.join('');
+    })),
   });
   // The body keeps its own size. What sticks out of it needs a larger sheet.
   const width = Math.ceil(Math.max(body.scrollWidth, documentElement.scrollWidth, documentElement.clientWidth));

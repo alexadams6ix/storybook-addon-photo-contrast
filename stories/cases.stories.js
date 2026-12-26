@@ -22,6 +22,18 @@ export const HalfDarkHalfWhite = story(box(over('White words that run from black
 export const PictureElement = story(box(`<picture><source srcset="grey.png"><img src="white.png" alt="" width="400" height="200" style="display: block"></picture>${over()}`));
 /** The dark half ends two pixels after the last letter. A drawing that is only slightly shifted gets this wrong. */
 export const UpToTheEdge = story(box(over(WORDS, 'left: auto; right: 202px'), `background-image: url('${picture('#000', '#fff')}')`));
+
+/** In this font the last letters reach the white half. In any other they stay on the black one. */
+const ownFont = (css) => ({
+  ...story(box(over('ABCDEFGHIJ', 'font: 24px Blocks'), `background-image: url('${picture('#000', '#fff')}')`)),
+  loaders: [async () => {
+    const link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: css });
+    await new Promise((done) => { link.onload = done; document.head.append(link); });
+    await document.fonts.load('24px Blocks');
+  }],
+});
+export const OwnFont = ownFont('blocks.css');
+
 export const LargeWords = story(box(img(picture('#949494')) + over('Large', 'font-size: 24px')));
 export const VideoPoster = story(box(`<video poster="${GREY}" width="400" height="200" style="display: block"></video>${over()}`));
 
@@ -37,6 +49,7 @@ export const Canvas = story(() => {
 export const Drawing = story(box(`<svg width="400" height="200" style="display: block"><rect width="400" height="200" fill="#767676"/></svg>${over()}`));
 export const WordsInADrawing = story(`<svg width="400" height="200" style="display: block"><image href="${GREY}" width="400" height="200"/><text x="20" y="100" fill="#fff">${WORDS}</text></svg>`);
 export const PictureOfBefore = story(`<style>.sheet::before { content: ""; position: absolute; inset: 0; background: linear-gradient(#767676, #767676); }</style><div class="sheet" style="position: relative; width: 400px; height: 200px; color: #fff">${over()}</div>`);
+export const PhotoOfAfter = story(`<style>.photo::after { content: ""; position: absolute; inset: 0; background: url("grey.png"); } .photo > * { z-index: 1; }</style><div class="photo" style="position: relative; width: 400px; height: 200px; color: #fff">${over()}</div>`);
 
 export const ShadowRoot = story(() => {
   const root = document.createElement('div');
@@ -54,6 +67,9 @@ export const BlendedWords = story(box(img(picture('#fff')) + over(WORDS, 'font: 
 export const FilteredWords = story(box(img() + over(WORDS, 'color: #000; filter: invert(1)')));
 export const DarkEdge = story(box(img(picture('#fff')) + over(WORDS, 'font-size: 18px; text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 3px #000, 0 0 3px #000')));
 export const SoftShadow = story(box(img(picture('#fff')) + over(WORDS, 'font-size: 18px; text-shadow: 0 1px 2px rgb(0 0 0 / 0.5)')));
+/** Two pages where the body does not begin in the corner. A copy that is shifted by more than a line shows no words there. */
+export const MarginAbove = story(`<div style="margin-top: 64px">${box(over(WORDS, 'top: 74px'), 'background-image: linear-gradient(#000 50%, #fff 50%)')}</div>`);
+export const FramedPage = story(`<style>html { margin: 7px; border: 5px solid #000; padding: 11px; } body { margin: 40px; }</style>${box(over(WORDS, 'top: 74px'), 'background-image: linear-gradient(#000 50%, #fff 50%)')}`);
 export const Turned = story(box(img() + over(WORDS, 'rotate: -12deg')));
 export const FarDown = story(`<div style="height: 1800px"></div>${box(img() + over())}`);
 export const DarkPage = story(`<style>html { background: #767676; } body { background: none; }</style>${box(over(), 'background-image: linear-gradient(transparent, transparent)')}`);
@@ -78,5 +94,6 @@ export const Disabled = story(box(img(picture('#fff')) + over()), { photoContras
 export const Strict = story(box(img() + over()), { photoContrast: { level: 'AAA' } });
 export const MustPass = story(box(img(picture('#fff')) + over()), { photoContrast: { test: 'error' } });
 
-/** Another address that gives the picture, but does not let pages read it. Only the tests have one, so the sidebar leaves this out. */
+/** The tests have a second server. It gives its pictures, but does not let pages read them. Its fonts are open to all. */
 export const ClosedServer = { ...story(box(img('http://localhost:8814/cabin.jpg') + over())), tags: ['!dev'] };
+export const FontFromAnotherServer = { ...ownFont('http://localhost:8814/blocks.css'), tags: ['!dev'] };

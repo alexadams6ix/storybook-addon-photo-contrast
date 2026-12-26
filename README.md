@@ -98,6 +98,8 @@ page behind an open dialog.
 - It judges one moment. A video or a slideshow can show a brighter picture a second later.
 - A picture from another server can only be measured if that server lets pages read it (`Access-Control-Allow-Origin`), and a
   WebGL canvas only with `preserveDrawingBuffer`. Without that the panel says "Unknown" and does not guess.
+- A font whose style sheet comes from a server that does not let pages read it is replaced by another one, so lines can break
+  elsewhere. Google Fonts and the large CDNs allow it.
 - It does not read words inside a picture, in form fields, in `::before` and `::after`, or in closed shadow roots.
 - Enough contrast does not make a busy photo calm. If a text passes and still tires you, trust your eyes.
 
